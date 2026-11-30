@@ -179,8 +179,8 @@ public class League {
             throw new IllegalArgumentException("Teams cannot be null");
         }
         // check whether both teams exist
-        boolean t1Exists;
-        boolean t2Exists;
+        boolean t1Exists = false;
+        boolean t2Exists = false;
         for (Team team: teams){
             if (team == transferFrom){
                 t1Exists = true;

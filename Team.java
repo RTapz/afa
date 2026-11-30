@@ -2,7 +2,6 @@ import java.time.Year;
 import java.util.Arrays;
 
 public class Team{
-    private final int MAX_TEAM_LIMIT = 26;
     private String name;
     private int yearFounded;
     private int points;
@@ -12,7 +11,6 @@ public class Team{
     private int losses;
     private int goalsFor;
     private int goalsAgainst;
-    private int goalDifference;
     private int playerCount;
     private int assistantCoachCount;
     private Coach coach;
@@ -260,10 +258,8 @@ public class Team{
         this.setGoalsFor(this.getGoalsFor() + goalsFor);
         // update goals against
         this.setGoalsAgainst(this.getGoalsAgainst() + goalsAgainst);
-        // update goal difference
-        this.goalDifference = this.getGoalsFor() - this.getGoalsAgainst();
+        
         // update wins, draws, losses, goal difference and points based on goals
-    
 
         if (goalsFor > goalsAgainst){
             this.setWins(this.getWins() + 1);
