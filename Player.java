@@ -1,3 +1,5 @@
+import java.time.LocalDate;
+
 public class Player extends Person{
     private String position;
     private int jerseyNumber;
@@ -18,8 +20,8 @@ public class Player extends Person{
         team = null;
     }
 
-    public Player(String name, String dateOfBirth, double height, double weight, String nationality, String gender, String position, int jerseyNumber, Team team){
-        super(name, dateOfBirth, height, weight, nationality, gender);
+    public Player(String name, char gender, String nationality, double heightInCm, double weightInKg, LocalDate dateOfBirth){
+        super(name, gender, nationality, heightInCm, weightInKg, dateOfBirth);
         this.position = "Unknown";
         this.jerseyNumber = 0;
         this.goals = 0;

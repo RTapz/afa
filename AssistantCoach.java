@@ -1,3 +1,5 @@
+import java.time.LocalDate;
+
 public class AssistantCoach extends Coach {
     private String specialty;
 
@@ -6,10 +8,13 @@ public class AssistantCoach extends Coach {
         this.specialty = "General";
     }
 
-    public AssistantCoach(String name, String dateOfBirth, double height, double weight,
-                          String nationality, String gender, int yearsExperience,
+
+ 
+        
+    public AssistantCoach(String name, char gender, String nationality, double heightInCm, double weightInKg, LocalDate dateOfBirth, int yearsExperience,
                           Team team, String specialty) {
-        super(name, dateOfBirth, height, weight, nationality, gender, yearsExperience, team);
+        super(name, gender, nationality, heightInCm, weightInKg, dateOfBirth);
+        setTeam(team);
         this.specialty = "General";
         setSpecialty(specialty);
     }

@@ -1,3 +1,5 @@
+import java.time.LocalDate;
+
 public class Coach extends Person{
     private int yearsExperience;
     private Team team;
@@ -7,8 +9,8 @@ public class Coach extends Person{
         team = null;
     }
 
-    public Coach(String name, String dateOfBirth, double height, double weight, String nationality, String gender, int yearsExperience, Team team){
-        super(name, dateOfBirth, height, weight, nationality, gender);
+    public Coach(String name, char gender, String nationality, double heightInCm, double weightInKg, LocalDate dateOfBirth){
+        super(name, gender, nationality, heightInCm, weightInKg, dateOfBirth);
         this.yearsExperience = 0;
         setYearsExperience(yearsExperience);
         setTeam(team);
