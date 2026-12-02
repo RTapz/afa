@@ -99,7 +99,46 @@ public class Main {
     }
 
     public static void fanMenu(Scanner scanner, League mensLeague, League womensLeague) {
-        System.out.println("\n[Fan Menu]");
+        int choice;
+        do {
+            System.out.println("\n--- FAN MENU ---");
+            System.out.println("1. View League Table");
+            System.out.println("2. View Fixtures");
+            System.out.println("3. View League Stats");
+            System.out.println("4. View a Team's Stats");
+            System.out.println("5. View a Team's Players");
+            System.out.println("0. Back to Role Selection");
+            System.out.print("Choose an action: ");
+
+            choice = readInt(scanner);
+
+            if (choice >= 1 && choice <= 5) {
+                League selectedLeague = selectDivision(scanner, mensLeague, womensLeague);
+                if (selectedLeague == null) {
+                    continue;
+                }
+
+                switch (choice) {
+                    case 1:
+                        selectedLeague.displayLeagueTable();
+                        break;
+                    case 2:
+                        selectedLeague.displayFixtures();
+                        break;
+                    case 3:
+                        selectedLeague.displayLeagueStats();
+                        break;
+                    case 4:
+                        handleViewTeamStats(scanner, selectedLeague);
+                        break;
+                    case 5:
+                        handleViewTeamPlayers(scanner, selectedLeague);
+                        break;
+                }
+            } else if (choice != 0) {
+                System.out.println("Invalid option. Please select 0 - 5.");
+            }
+        } while (choice != 0);
     }
 
     public static League selectDivision(Scanner scanner, League mensLeague, League womensLeague) {
@@ -158,5 +197,48 @@ public class Main {
     }
 
     private static void handleRecordMatchResult(Scanner scanner, League league) {
+    }
+
+    // ---------- FAN HELPERS ----------
+    private static Team findTeam(League league, String teamName) {
+        Team[] teams = league.getTeams();
+        if (teams == null) {
+            return null;
+        }
+        for (int i = 0; i < teams.length; i++) {
+            if (teams[i] != null && teams[i].getName().equalsIgnoreCase(teamName)) {
+                return teams[i];
+            }
+        }
+        return null;
+    }
+
+    private static void handleViewTeamStats(Scanner scanner, League league) {
+        System.out.print("Enter team name: ");
+        String teamName = scanner.nextLine().trim();
+        Team team = findTeam(league, teamName);
+        if (team == null) {
+            System.out.println("Team not found.");
+        } else {
+            team.displayStats();
+        }
+    }
+
+    private static void handleViewTeamPlayers(Scanner scanner, League league) {
+        System.out.print("Enter team name: ");
+        String teamName = scanner.nextLine().trim();
+        Team team = findTeam(league, teamName);
+        if (team == null) {
+            System.out.println("Team not found.");
+            return;
+        }
+        if (team.getPlayerCount() == 0) {
+            System.out.println("This team has no players yet.");
+            return;
+        }
+        Player[] players = team.getPlayers();
+        for (int i = 0; i < team.getPlayerCount(); i++) {
+            players[i].displayStats();
+        }
     }
 }
