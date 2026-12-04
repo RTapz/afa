@@ -8,12 +8,11 @@ public class AssistantCoach extends Coach {
         this.specialty = "General";
     }
 
-
- 
         
     public AssistantCoach(String name, char gender, String nationality, double heightInCm, double weightInKg, LocalDate dateOfBirth, int yearsExperience,
                           Team team, String specialty) {
         super(name, gender, nationality, heightInCm, weightInKg, dateOfBirth);
+        setYearsExperience(yearsExperience);
         setTeam(team);
         this.specialty = "General";
         setSpecialty(specialty);

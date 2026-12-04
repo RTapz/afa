@@ -7,8 +7,10 @@ public class Match {
     private int awayGoals;
     private boolean extraTime;
     private boolean penalties;
+    private boolean played;
 
     public Match() {
+        this.played = false;
         this.schedule = "TBD";
         this.homeGoals = 0;
         this.awayGoals = 0;
@@ -20,7 +22,11 @@ public class Match {
         this();
         try {
             validateTeams(homeTeam, awayTeam);
-            this.schedule = (schedule == null || schedule.trim().isEmpty()) ? "TBD" : schedule.trim();
+            if (schedule == null || schedule.trim().isEmpty()) {
+                this.schedule = "TBD";
+            } else {
+                this.schedule = schedule.trim();
+            }
             this.homeTeam = homeTeam;
             this.awayTeam = awayTeam;
             this.referee = referee;
@@ -45,6 +51,7 @@ public class Match {
             }
             this.homeGoals = homeGoals;
             this.awayGoals = awayGoals;
+            this.played = true;
         } catch (InvalidScoreException e) {
             System.out.println("Score update error: " + e.getMessage());
         }
@@ -60,11 +67,23 @@ public class Match {
     }
 
     public void displayDetails() {
-        String homeName = (homeTeam != null) ? homeTeam.getName() : "TBD";
-        String awayName = (awayTeam != null) ? awayTeam.getName() : "TBD";
-        String refName = (referee != null) ? referee.getName() : "Unassigned";
+        String homeName = "TBD";
+        if (homeTeam != null) {
+            homeName = homeTeam.getName();
+        }
+        String awayName = "TBD";
+        if (awayTeam != null) {
+            awayName = awayTeam.getName();
+        }
+        String refName = "Unassigned";
+        if (referee != null) {
+            refName = referee.getName();
+        }
         Team winner = getWinner();
-        String outcome = (winner != null) ? "Winner: " + winner.getName() : "Result: Draw / Pending";
+        String outcome = "Result: Draw / Pending";
+        if (winner != null) {
+            outcome = "Winner: " + winner.getName();
+        }
 
         System.out.println("Schedule: " + schedule);
         System.out.println("Fixture: " + homeName + " vs " + awayName);
@@ -98,6 +117,10 @@ public class Match {
 
     public void setReferee(Referee referee) {
         this.referee = referee;
+    }
+
+    public boolean isPlayed() {
+        return played;
     }
 
     public int getHomeGoals() {
