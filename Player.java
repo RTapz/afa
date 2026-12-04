@@ -16,7 +16,7 @@ public class Player extends Person{
         goals = 0;
         appearances = 0;
         minutesPlayed = 0;
-        condition = "Fit";
+        condition = "Healthy";
         team = null;
     }
 
@@ -27,9 +27,8 @@ public class Player extends Person{
         this.goals = 0;
         this.appearances = 0;
         this.minutesPlayed = 0;
-        this.condition = "Fit";
+        this.condition = "Healthy";
         setPosition(position);
-        setJerseyNumber(jerseyNumber);
         setTeam(team);
     }
 
@@ -80,16 +79,43 @@ public class Player extends Person{
     }
 
     public void setCondition(String condition){
-        if(condition != null && (condition.equals("Fit") || condition.equals("Injured") || condition.equals("Suspended"))){
+        if(condition != null && (condition.equals("Healthy") || condition.equals("Injured") || condition.equals("Suspended"))){
             this.condition = condition;
         }
         else{
-            System.out.println("Condition must be Fit, Injured or Suspended. Condition not changed.");
+            System.out.println("Condition must be Healthy, Injured or Suspended. Condition not changed.");
         }
     }
 
     public void setTeam(Team team){
         this.team = team;
+    }
+
+    public void setGoals(int goals){
+        if(goals < 0){
+            System.out.println("Goals cannot be negative. Goals not changed.");
+        }
+        else{
+            this.goals = goals;
+        }
+    }
+
+    public void setAppearances(int appearances){
+        if(appearances < 0){
+            System.out.println("Appearances cannot be negative. Appearances not changed.");
+        }
+        else{
+            this.appearances = appearances;
+        }
+    }
+
+    public void setMinutesPlayed(int minutesPlayed){
+        if(minutesPlayed < 0){
+            System.out.println("Minutes played cannot be negative. Minutes not changed.");
+        }
+        else{
+            this.minutesPlayed = minutesPlayed;
+        }
     }
 
     public void updateStats(int goals, int minutes){
