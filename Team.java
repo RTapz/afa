@@ -53,7 +53,7 @@ public class Team{
         int currentYear = Year.now().getValue();
         if(yearFounded < 2002 || yearFounded > currentYear){
             System.out.println("Year must be between 2002 and current year inclusive.");
-            return;   // CHANGED: leave without saving the bad year
+            return;
         }
         this.yearFounded = yearFounded;
     }
@@ -206,6 +206,21 @@ public class Team{
                 }
             }
             if (alreadyInTeam){
+                continue;
+            }
+
+            // check that no one in the squad already wears this jersey number
+            boolean jerseyTaken = false;
+            if (newPlayer.getJerseyNumber() != 0){
+                for (int j = 0; j < this.players.length; j++){
+                    if (this.players[j] != null && this.players[j].getJerseyNumber() == newPlayer.getJerseyNumber()){
+                        jerseyTaken = true;
+                        break;
+                    }
+                }
+            }
+            if (jerseyTaken){
+                System.out.println("Jersey number " + newPlayer.getJerseyNumber() + " is already taken. Could not add " + newPlayer.getName());
                 continue;
             }
 

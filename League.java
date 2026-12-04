@@ -57,8 +57,8 @@ public class League {
         for (int i = 0; i < teams.length; i++){
             Team newTeam = teams[i];
 
-            // if there are null players in the incoming array, skip them            if (newTeam == null){
-            if (newTeam == null){     
+            // if there are null teams in the incoming array, skip them
+            if (newTeam == null){
                 continue;
             }
 
@@ -103,9 +103,9 @@ public class League {
         if (fixtures == null){
             throw new IllegalArgumentException("Fixtures cannot be null");
         }
-        for (Match match : fixtures){
-            if (match != null){
-                createFixture(match);
+        for (int i = 0; i < fixtures.length; i++){
+            if (fixtures[i] != null){
+                createFixture(fixtures[i]);
             }
         }
     }
@@ -136,7 +136,7 @@ public class League {
             // check for dupilcates and move on to the next referee if there are duplicates
             boolean alreadyInLeague = false;
             for (int j = 0; j < this.referees.length; j++){
-                if (this.referees[i] == newReferee){
+                if (this.referees[j] == newReferee){
                     alreadyInLeague = true;
                     break;
                 }
@@ -164,9 +164,26 @@ public class League {
 
 
     // Methods
+
+    // check whether a team is in this league
+    private boolean hasTeam(Team team){
+        for (int i = 0; i < this.teams.length; i++){
+            if (this.teams[i] != null && this.teams[i] == team){
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void createFixture(Match match){
         if(match == null){
             throw new IllegalArgumentException("Match cannot be null");
+        }
+
+        // both teams must be in this league, so a match can never be between two divisions
+        if (!hasTeam(match.getHomeTeam()) || !hasTeam(match.getAwayTeam())){
+            System.out.println("Both teams in a fixture must be in " + getName() + ".");
+            return;
         }
 
         // check for whehter the fixture already exists
@@ -193,6 +210,12 @@ public class League {
     public void updateFixture(int fixturePosition, Match match){
         if(match == null){
             throw new IllegalArgumentException("Match cannot be null");
+        }
+
+        // both teams must be in this league
+        if (!hasTeam(match.getHomeTeam()) || !hasTeam(match.getAwayTeam())){
+            System.out.println("Both teams in a fixture must be in " + getName() + ".");
+            return;
         }
 
         if (fixturePosition < 0 || fixturePosition >= fixtures.length){
@@ -226,23 +249,24 @@ public class League {
         // check whether both teams exist in this league
         boolean t1Exists = false;
         boolean t2Exists = false;
-        for (Team team: teams){
-            if (team == transferFrom){
+        for (int i = 0; i < teams.length; i++){
+            if (teams[i] == transferFrom){
                 t1Exists = true;
             }
-            if (team == transferTo){
+            if (teams[i] == transferTo){
                 t2Exists = true;
             }
         }
         if (!t1Exists || !t2Exists){
-            System.out.println("Make sure both teams exist.");
+            System.out.println("Both teams must be in " + getName() + ". Players cannot transfer between divisions.");
             return;
         }
 
         // check the player is really in transferFrom
         boolean playerFound = false;
-        for (Player p: transferFrom.getPlayers()){
-            if (p == player){
+        Player[] fromPlayers = transferFrom.getPlayers();
+        for (int i = 0; i < fromPlayers.length; i++){
+            if (fromPlayers[i] == player){
                 playerFound = true;
                 break;
             }
@@ -254,8 +278,9 @@ public class League {
 
         // check there is at least one empty slot in transferTo
         boolean hasSpace = false;
-        for (Player p: transferTo.getPlayers()){
-            if (p == null){
+        Player[] toPlayers = transferTo.getPlayers();
+        for (int i = 0; i < toPlayers.length; i++){
+            if (toPlayers[i] == null){
                 hasSpace = true;
                 break;
             }
@@ -263,6 +288,14 @@ public class League {
         if (!hasSpace){
             System.out.println(transferTo.getName() + " squad is full.");
             return;
+        }
+
+        // check the jersey number is free in transferTo
+        for (int i = 0; i < toPlayers.length; i++){
+            if (toPlayers[i] != null && player.getJerseyNumber() != 0 && toPlayers[i].getJerseyNumber() == player.getJerseyNumber()){
+                System.out.println("Jersey number " + player.getJerseyNumber() + " is already taken in " + transferTo.getName() + ".");
+                return;
+            }
         }
 
         // move the player
@@ -296,7 +329,6 @@ public class League {
             return;
         }
 
-        // Team.updateStats adds the match to that team's own matches played, goals, wins/draws/losses and points
         match.getHomeTeam().updateStats(match);
         match.getAwayTeam().updateStats(match);
     }
@@ -316,10 +348,9 @@ public class League {
                 Team a = sorted[j];
                 Team b = sorted[j + 1];
 
-                // only compare two real teams (empty slots stay at the end)
+                // only compare two real teams
                 if (a != null && b != null){
-                    // rank by points, then goal difference, then goals scored, then team name (A to Z).
-                    // "swap" is true when a should sit BELOW b.
+                    // rank by points, then goal difference, then goals scored, then team name in alphabetical order
                     boolean swap = false;
                     if (a.getPoints() != b.getPoints()){
                         swap = a.getPoints() < b.getPoints();
