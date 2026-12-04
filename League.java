@@ -3,14 +3,19 @@ import java.util.Arrays;
 public class League {
     private final String ASSOCIATION = "ASHESI FOOTBALL ASSOCIATION";
     private String name;
-    private Team[] teams = new Team[6];
-    private Match[] fixtures = new Match[30];
-    private Referee[] referees = new Referee[3];
+    private Team[] teams = new Team[20];
+    private Match[] fixtures = new Match[380];
+    private Referee[] referees = new Referee[12];
 
 
 
     // Constructors
     public League(){}
+
+    
+    public League(String name){
+        setName(name);
+    }
 
     public League(String name, Team[] teams, Match[] fixtures, Referee[] referees){
         setName(name);
@@ -42,25 +47,46 @@ public class League {
         }
     }
 
+    // For arrays, handle null
     public void setTeams(Team[] teams){
-        if(teams == null){
-            this.teams = null;
-        } else{
-            // fill in null spaces with team objects
-            // pick teams from the parameter to add
-            for (int i = 0; i < teams.length; i++){    
-                // loop through the teams list
-                for (int j = 0; j < this.teams.length; j++){
-                    //if the team is already in the league, move on to check the next team
-                    if(teams[i] == this.teams[j]){
-                        break;
-                    }
-                    // if the slot is empty, put the player in the team
-                    if(this.teams[j] == null){
-                        this.teams[j] = teams[i];
-                        continue;
-                    }
+        if (teams == null){
+            throw new IllegalArgumentException("Teams cannot be null");
+        }
+
+        // check for duplicates, then place the team in the first empty slot and stop
+        for (int i = 0; i < teams.length; i++){
+            Team newTeam = teams[i];
+
+            // if there are null players in the incoming array, skip them            if (newTeam == null){
+            if (newTeam == null){     
+                continue;
+            }
+
+            // check for dupilcates and move on to the next team if there are duplicates
+            boolean alreadyInLeague = false;
+            for (int j = 0; j < this.teams.length; j++){
+                if (this.teams[j] == newTeam){
+                    alreadyInLeague = true;
+                    break;
                 }
+            }
+            if (alreadyInLeague){
+                continue;
+            }
+
+            // put the team in the first empty slot
+            boolean placed = false;
+            for (int j = 0; j < this.teams.length; j++){
+                if (this.teams[j] == null){
+                    this.teams[j] = newTeam;
+                    placed = true;
+                    break;
+                }
+            }
+
+            // if no empty slot was found, the league is full
+            if (!placed){
+                System.out.println("League is full. Could not add " + newTeam.getName());
             }
         }
     }
@@ -74,24 +100,12 @@ public class League {
     }
 
     public void setFixtures(Match[] fixtures){
-        if(fixtures == null){
-            this.fixtures = null;
-        } else{
-            // fill in null spaces with Match objects
-            // pick matches from the parameter to add
-            for (int i = 0; i < fixtures.length; i++){    
-                // loop through the fixtures list
-                for (int j = 0; j < this.fixtures.length; j++){
-                    //if the match is already in the fixtures list, move on to check the next match
-                    if(fixtures[i] == this.fixtures[j]){
-                        break;
-                    }
-                    // if the slot is empty, put the match in the team
-                    if(this.fixtures[j] == null){
-                        this.fixtures[j] = fixtures[i];
-                        continue;
-                    }
-                }
+        if (fixtures == null){
+            throw new IllegalArgumentException("Fixtures cannot be null");
+        }
+        for (Match match : fixtures){
+            if (match != null){
+                createFixture(match);
             }
         }
     }
@@ -104,24 +118,45 @@ public class League {
         }
     }
 
+    // For arrays, handle null
     public void setReferees(Referee[] referees){
-        if(referees == null){
-            this.referees = null;
-        } else{
-            // fill in null spaces with referee objects
-            // pick referees from the parameter to add
-            for (int i = 0; i < referees.length; i++){    
-                // loop through the referees list
-                for (int j = 0; j < this.referees.length; j++){
-                    // if the referee is already in the league, move on to check the next referee
-                    if(referees[i] == this.referees[j]){
-                        break;
-                    }
-                    // if the slot is empty, put the referee in the team
-                    if(this.referees[j] == null){
-                        this.referees[j] = referees[i];
-                    }
+        if (referees == null){
+            throw new IllegalArgumentException("Referees cannot be null");
+        }
+
+        // check for duplicates, then place the player in the first empty slot and stop
+        for (int i = 0; i < referees.length; i++){
+            Referee newReferee = referees[i];
+
+            // if there are null referees in the incoming array, skip them
+            if (newReferee == null){
+                continue;
+            }
+
+            // check for dupilcates and move on to the next referee if there are duplicates
+            boolean alreadyInLeague = false;
+            for (int j = 0; j < this.referees.length; j++){
+                if (this.referees[i] == newReferee){
+                    alreadyInLeague = true;
+                    break;
                 }
+            }
+            if (alreadyInLeague){
+                continue;
+            }
+
+            // put the player in the first empty slot
+            boolean placed = false;
+            for (int j = 0; j < this.referees.length; j++){
+                if (this.referees[j] == null){
+                    this.referees[j] = newReferee;
+                    placed = true;
+                    break;
+                }
+            }
+            // if no empty slot was found, the referee slots are full is full
+            if (!placed){
+                System.out.println("Referee list is full. Could not add " + newReferee.getName());
             }
         }
     }
@@ -134,25 +169,35 @@ public class League {
             throw new IllegalArgumentException("Match cannot be null");
         }
 
-        for (int i = 0; i < fixtures.length; i++){    
-            // loop through the fixture list
-            for (int j = 0; j < this.fixtures.length; j++){
-                // if the fixture is already in the array, move on to check the next fixture
-                if(fixtures[i] == this.fixtures[j]){
-                    break;
-                }
-                // if the slot is empty, put the fixture in the fixtures array
-                if(this.fixtures[j] == null){
-                    this.fixtures[j] = match;
-                }
+        // check for whehter the fixture already exists
+        for (int i = 0; i < this.fixtures.length; i++){
+            if (this.fixtures[i] == match){
+                System.out.println("Fixture already exists");
+                return;   
             }
         }
+
+        // put the match in the first empty slot
+        for (int i = 0; i < this.fixtures.length; i++){
+            if (this.fixtures[i] == null){
+                this.fixtures[i] = match;
+                return;
+            }
+        }
+
+        // if the fixture doesn't already exist or hasn't been put in the array, then the array is full
+        System.out.println("Fixture list is full. Could not add the match.");
     }
         
 
     public void updateFixture(int fixturePosition, Match match){
         if(match == null){
             throw new IllegalArgumentException("Match cannot be null");
+        }
+
+        if (fixturePosition < 0 || fixturePosition >= fixtures.length){
+            System.out.println("Fixture position must be between 0 and " + (fixtures.length - 1) + ".");
+            return;
         }
         for (int i = 0; i < fixtures.length; i++){
             if (fixtures[i] != null && fixtures[i] == match){
@@ -164,12 +209,11 @@ public class League {
     }
 
     public void displayFixtures(){
-        System.out.println(getName() + "Fixtures");
-        for(int i = 0; i < getFixtures().length; i++){
-            System.out.printf("%d. %s vs %s", i+1, fixtures[i].getHomeTeam().getName(), fixtures[i].getAwayTeam().getName());
-        }
+        System.out.println(getName() + " Fixtures");
+        TablePrinter.printFixtures(fixtures);
     }
 
+    
     public void transferPlayer(Player player, Team transferFrom, Team transferTo){
         // make sure arguments are not null
         if (player == null){
@@ -178,7 +222,8 @@ public class League {
         if (transferFrom == null || transferTo == null){
             throw new IllegalArgumentException("Teams cannot be null");
         }
-        // check whether both teams exist
+
+        // check whether both teams exist in this league
         boolean t1Exists = false;
         boolean t2Exists = false;
         for (Team team: teams){
@@ -189,114 +234,83 @@ public class League {
                 t2Exists = true;
             }
         }
-        // check whether player exists in transferFrom
-        if (t1Exists && t2Exists){
-            for (Player p: transferFrom.getPlayers()){
-                // if player is found
-                if (p == player){
-                    for (int i = 0; i < transferTo.getPlayers().length; i++)
-                    // check if theres space in the new team
-                        if (transferTo.getPlayers()[i] == null){
-                            transferTo.getPlayers()[i] = player;
-                        }
-                    // put the player in the new team and set his value in the old team to null
-                    for (int j = 0; j < transferFrom.getPlayers().length; j++){
-                        if (transferFrom.getPlayers()[j] == player){
-                            transferFrom.getPlayers()[j] = null;
-                        }
-                    }
-                }
-            }
-            System.out.println("Player does not exist.");
-
-        }
-        else {
+        if (!t1Exists || !t2Exists){
             System.out.println("Make sure both teams exist.");
             return;
         }
-    }
 
-    public void updateLeagueStats(){
-        // set every team's stats back to zero so matches are not counted twice
-        for (Team team: teams){
-            if (team != null){
-                team.setPoints(0);
-                team.setMatchesPlayed(0);
-                team.setWins(0);
-                team.setDraws(0);
-                team.setLosses(0);
-                team.setGoalsFor(0);
-                team.setGoalsAgainst(0);
+        // check the player is really in transferFrom
+        boolean playerFound = false;
+        for (Player p: transferFrom.getPlayers()){
+            if (p == player){
+                playerFound = true;
+                break;
             }
         }
+        if (!playerFound){
+            System.out.println("Player does not exist.");
+            return;
+        }
 
-        // go through every match and update both teams
-        for (Match match: fixtures){
-            // skip empty slots
-            if (match == null){
-                continue;
-            }
-
-            Team home = match.getHomeTeam();
-            Team away = match.getAwayTeam();
-            int homeGoals = match.getHomeGoals();
-            int awayGoals = match.getAwayGoals();
-
-            // update matches played
-            home.setMatchesPlayed(home.getMatchesPlayed() + 1);
-            away.setMatchesPlayed(away.getMatchesPlayed() + 1);
-
-            // update goals for and goals against
-            home.setGoalsFor(home.getGoalsFor() + homeGoals);
-            home.setGoalsAgainst(home.getGoalsAgainst() + awayGoals);
-            away.setGoalsFor(away.getGoalsFor() + awayGoals);
-            away.setGoalsAgainst(away.getGoalsAgainst() + homeGoals);
-
-            // win = 3 points, draw = 1 point, loss = 0 points
-            if (homeGoals > awayGoals){
-                home.setWins(home.getWins() + 1);
-                home.setPoints(home.getPoints() + 3);
-                away.setLosses(away.getLosses() + 1);
-            } else if (homeGoals < awayGoals){
-                away.setWins(away.getWins() + 1);
-                away.setPoints(away.getPoints() + 3);
-                home.setLosses(home.getLosses() + 1);
-            } else {
-                home.setDraws(home.getDraws() + 1);
-                away.setDraws(away.getDraws() + 1);
-                home.setPoints(home.getPoints() + 1);
-                away.setPoints(away.getPoints() + 1);
+        // check there is at least one empty slot in transferTo
+        boolean hasSpace = false;
+        for (Player p: transferTo.getPlayers()){
+            if (p == null){
+                hasSpace = true;
+                break;
             }
         }
+        if (!hasSpace){
+            System.out.println(transferTo.getName() + " squad is full.");
+            return;
+        }
+
+        // move the player
+        // remove them from the old team, add them to the new team, update the player's team
+        // put the player in an array because the methods only accept arrays
+        Player[] transferring = {player};
+        transferFrom.removePlayers(transferring);
+        transferTo.addPlayers(transferring);
+        player.setTeam(transferTo);
     }
+
+
+    public void recordResult(Match match, int homeGoals, int awayGoals){
+        if (match == null){
+            throw new IllegalArgumentException("Match cannot be null");
+        }
+        if (match.getHomeTeam() == null || match.getAwayTeam() == null){
+            System.out.println("This match must have two teams else a result cannot be recorded.");
+            return;
+        }
+
+        if (match.isPlayed()){
+            System.out.println("A result has already been recorded for this match.");
+            return;
+        }
+
+        match.setResult(homeGoals, awayGoals);
+
+        // setResult rejects negative goals and leaves played as false, so only update the teams if it worked
+        if (!match.isPlayed()){
+            return;
+        }
+
+        // Team.updateStats adds the match to that team's own matches played, goals, wins/draws/losses and points
+        match.getHomeTeam().updateStats(match);
+        match.getAwayTeam().updateStats(match);
+    }
+
 
     public void displayLeagueStats(){
-        // make sure the stats are up to date before showing them
-        updateLeagueStats();
-
         System.out.println(ASSOCIATION);
         System.out.println(getName() + " Stats");
-        System.out.printf("%s %s %s %s %s %s %s%n", "Team", "P", "W", "D", "L", "GF", "GA");
-
-        // print one row for each team
-        for (Team team: teams){
-            // skip empty slots
-            if (team == null){
-                continue;
-            }
-            System.out.printf("%s %d %d %d %d %d %d%n", team.getName(), team.getMatchesPlayed(),
-                team.getWins(), team.getDraws(), team.getLosses(), team.getGoalsFor(), team.getGoalsAgainst());
-        }
+        TablePrinter.printLeagueStats(teams);
     }
 
-    public void displayLeagueTable(){
-        // make sure the stats are up to date before ranking
-        updateLeagueStats();
-
-        // sort a copy so the league's own teams array keeps its order
+    public Team[] getSortedTeams(){
         Team[] sorted = getTeams();
 
-        // compare neighbours and swap if they are in the wrong order
         for (int i = 0; i < sorted.length - 1; i++){
             for (int j = 0; j < sorted.length - 1 - i; j++){
                 Team a = sorted[j];
@@ -304,29 +318,33 @@ public class League {
 
                 // only compare two real teams (empty slots stay at the end)
                 if (a != null && b != null){
-                    // swap if a has fewer points, or the same points but a worse goal difference
-                    if (a.getPoints() < b.getPoints() ||
-                        (a.getPoints() == b.getPoints() && a.getGoalDifference() < b.getGoalDifference())){
+                    // rank by points, then goal difference, then goals scored, then team name (A to Z).
+                    // "swap" is true when a should sit BELOW b.
+                    boolean swap = false;
+                    if (a.getPoints() != b.getPoints()){
+                        swap = a.getPoints() < b.getPoints();
+                    } else if (a.getGoalDifference() != b.getGoalDifference()){
+                        swap = a.getGoalDifference() < b.getGoalDifference();
+                    } else if (a.getGoalsFor() != b.getGoalsFor()){
+                        swap = a.getGoalsFor() < b.getGoalsFor();
+                    } else if (a.getName() != null && b.getName() != null){
+                        swap = a.getName().compareToIgnoreCase(b.getName()) > 0;
+                    }
+
+                    if (swap){
                         sorted[j] = b;
                         sorted[j + 1] = a;
                     }
                 }
             }
         }
+        return sorted;
+    }
 
+
+    public void displayLeagueTable(){
         System.out.println(ASSOCIATION);
         System.out.println(getName() + " Table");
-        System.out.printf("%s %s %s %s %s %s %s %s%n", "Pos", "Team", "P", "W", "D", "L", "GD", "Pts");
-
-        // print the teams from first place downwards
-        for (int i = 0; i < sorted.length; i++){
-            // skip empty slots
-            if (sorted[i] == null){
-                continue;
-            }
-            System.out.printf("%4d %-20s %3d %3d %3d %3d %4d %4d%n", i + 1, sorted[i].getName(),
-                sorted[i].getMatchesPlayed(), sorted[i].getWins(), sorted[i].getDraws(),
-                sorted[i].getLosses(), sorted[i].getGoalDifference(), sorted[i].getPoints());
-        }
+        TablePrinter.printLeagueTable(getSortedTeams());
     }
 }

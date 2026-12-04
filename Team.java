@@ -11,8 +11,6 @@ public class Team{
     private int losses;
     private int goalsFor;
     private int goalsAgainst;
-    private int playerCount;
-    private int assistantCoachCount;
     private Coach coach;
     private Player[] players = new Player[26];
     private AssistantCoach[] assistantCoaches = new AssistantCoach[2];
@@ -53,8 +51,9 @@ public class Team{
 
     public void setYearFounded(int yearFounded){
         int currentYear = Year.now().getValue();
-        if(yearFounded < 2002 && yearFounded > currentYear){
+        if(yearFounded < 2002 || yearFounded > currentYear){
             System.out.println("Year must be between 2002 and current year inclusive.");
+            return;   // CHANGED: leave without saving the bad year
         }
         this.yearFounded = yearFounded;
     }
@@ -141,29 +140,26 @@ public class Team{
         return this.goalsFor - this.goalsAgainst;
     }
 
-
-    // get the current number of players in the team
     public int getPlayerCount(){
-        for(int i = 0; i < this.getPlayers().length; i++){
-            if (this.getPlayers()[i] != null){
-                this.playerCount++;
+        int count = 0;
+        for(int i = 0; i < this.players.length; i++){
+            if (this.players[i] != null){
+                count++;
             }
         }
-        return this.playerCount;
+        return count;
     }
 
-    // get the current number of assistant coaches in the team
     public int getAssistantCoachCount(){
-        for(int i = 0; i < this.getAssistantCoaches().length; i++){
-            if (this.getAssistantCoaches()[i] != null){
-                this.assistantCoachCount++;
+        int count = 0;
+        for(int i = 0; i < this.assistantCoaches.length; i++){
+            if (this.assistantCoaches[i] != null){
+                count++;
             }
         }
-        return this.assistantCoachCount++;
-
+        return count;
     }
 
-    // Check how to properly get and set attributes which are objects
     public Coach getCoach(){
         if (this.coach == null){
             return null;
@@ -190,21 +186,42 @@ public class Team{
     public void setPlayers(Player[] players){
         if(players == null){
             throw new IllegalArgumentException("Players cannot be null");
-        } 
-        // fill in null spaces with player objects
-        // pick players from the parameter to add
-        for (int i = 0; i < players.length; i++){    
-            // loop through the team's player list
+        }
+
+        // check for duplicates, then place the player in the first empty slot and stop
+        for (int i = 0; i < players.length; i++){
+            Player newPlayer = players[i];
+
+            // if there are null players in the incoming array, skip them
+            if (newPlayer == null){
+                continue;
+            }
+
+            // check for dupilcates and move on to the next player if there are duplicates
+            boolean alreadyInTeam = false;
             for (int j = 0; j < this.players.length; j++){
-                //if the player is already in the team, move on to check the next player
-                if(players[i] == this.players[j]){
+                if (this.players[j] == newPlayer){
+                    alreadyInTeam = true;
                     break;
                 }
-                // if the slot is empty, put the player in the team
-                if(this.players[j] == null){
-                    this.players[j] = players[i];
-                    continue;
+            }
+            if (alreadyInTeam){
+                continue;
+            }
+
+            // put the player in the first empty slot
+            boolean placed = false;
+            for (int j = 0; j < this.players.length; j++){
+                if (this.players[j] == null){
+                    this.players[j] = newPlayer;
+                    placed = true;
+                    break;
                 }
+            }
+
+            // if no empty slot was found, the squad is full
+            if (!placed){
+                System.out.println("Squad is full. Could not add " + newPlayer.getName());
             }
         }
     }
@@ -242,12 +259,14 @@ public class Team{
     }
 
     public void updateStats(Match match){
+        int scored;
+        int conceded;
         if (this == match.getHomeTeam()) {
-            goalsFor = match.getHomeGoals();
-            goalsAgainst = match.getAwayGoals();
+            scored = match.getHomeGoals();
+            conceded = match.getAwayGoals();
         } else if (this == match.getAwayTeam()) {
-            goalsFor = match.getAwayGoals();
-            goalsAgainst = match.getHomeGoals();
+            scored = match.getAwayGoals();
+            conceded = match.getHomeGoals();
         } else {
             throw new IllegalArgumentException("This team is not part of the match.");
         }
@@ -255,16 +274,15 @@ public class Team{
         // update matches played
         this.setMatchesPlayed(this.getMatchesPlayed() + 1);
         // update goals for
-        this.setGoalsFor(this.getGoalsFor() + goalsFor);
+        this.setGoalsFor(this.getGoalsFor() + scored);
         // update goals against
-        this.setGoalsAgainst(this.getGoalsAgainst() + goalsAgainst);
-        
-        // update wins, draws, losses, goal difference and points based on goals
+        this.setGoalsAgainst(this.getGoalsAgainst() + conceded);
 
-        if (goalsFor > goalsAgainst){
+        // update wins, draws, losses, goal difference and points based on goals
+        if (scored > conceded){
             this.setWins(this.getWins() + 1);
             this.setPoints(this.getPoints() + 3);
-        } else if (goalsFor == goalsAgainst){
+        } else if (scored == conceded){
             this.setDraws(this.getDraws() + 1);
             this.setPoints(this.getPoints() + 1);
         } else {
@@ -273,16 +291,6 @@ public class Team{
     }
 
     public void displayStats(){
-        System.out.printf("TEAM NAME: %s", this.getName());
-        System.out.printf("YEAR FOUNDED: %d%n", this.getYearFounded());
-        System.out.printf("SQUAD LIST: %s", Arrays.toString(this.getPlayers()));
-        System.out.printf("MATCHES PLAYED: %d%n", this.getMatchesPlayed());
-        System.out.printf("WINS: %d%n", this.getWins());
-        System.out.printf("DRAWS: %d%n", this.getDraws());
-        System.out.printf("LOSSES: %d%n", this.getLosses());
-        System.out.printf("GOALS FOR: %d%n", this.getGoalsFor());
-        System.out.printf("GOALS AGAINST: %d%n", this.getGoalsAgainst());
-        System.out.printf("GOAL DIFFERENCE: %d%n", this.getGoalDifference());
-        System.out.printf("POINTS: %d%n", this.getPoints());
+        TablePrinter.printTeamStats(this);
     }
 }
